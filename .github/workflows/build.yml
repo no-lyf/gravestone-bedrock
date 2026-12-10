@@ -1,0 +1,92 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Android NDK r28c
+        run: |
+          wget -q https://dl.google.com/android/repository/android-ndk-r28c-linux.zip -O /tmp/ndk.zip
+          unzip -q /tmp/ndk.zip -d /tmp
+          echo "NDK=/tmp/android-ndk-r28c" >> "$GITHUB_ENV"
+
+      - name: Build levipack
+        run: |
+          set -euo pipefail
+          LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          CLANG="$LLVM/bin/clang++"
+          LD="$LLVM/bin/ld.lld"
+          SYSROOT="$LLVM/sysroot"
+          INC="$PWD/src/include"
+          SDK="$PWD/third_party/preloader/include"
+          SH="$PWD/third_party/shadowhook/include"
+          FMT="$PWD/third_party/fmt/include"
+          SHADOWHOOK_A="$PWD/third_party/shadowhook/arm64/libshadowhook.a"
+          SHADOWHOOK_GLUE="$PWD/third_party/shadowhook/arm64/sh_glue.o"
+          BUILTINS=$(echo "$LLVM"/lib/clang/*/lib/linux/libclang_rt.builtins-aarch64-android.a | head -n1)
+          VER=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])" | tr -d '\r\n')
+          echo "Building Gravestone $VER"
+          rm -rf .release_build dist
+          mkdir -p .release_build dist/Gravestone/config
+          "$CLANG" --target=aarch64-linux-android24 --sysroot="$SYSROOT" \
+            -I"$SDK" -I"$INC" -std=c++20 -O2 -fPIC \
+            -c src/creative_inventory/creative_inventory.cpp -o .release_build/creative_inventory.o
+          "$CLANG" --target=aarch64-linux-android24 --sysroot="$SYSROOT" \
+            -I"$SDK" -I"$INC" -I"$SH" -I"$FMT" -Isrc \
+            -DFMT_HEADER_ONLY=1 -std=c++20 -O2 -fPIC \
+            -c src/main.cpp -o .release_build/main.o
+          "$LD" -shared -z text -Bsymbolic --unresolved-symbols=ignore-all --no-as-needed \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/crtbegin_so.o" \
+            .release_build/main.o .release_build/creative_inventory.o \
+            "$SHADOWHOOK_A" "$SHADOWHOOK_GLUE" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/liblog.so" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/libdl.so" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/libc++_shared.so" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/libm.so" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/libc.so" \
+            "$BUILTINS" \
+            "$SYSROOT/usr/lib/aarch64-linux-android/24/crtend_so.o" \
+            -o .release_build/libgravestone.so
+          if "$LLVM/bin/llvm-nm" .release_build/libgravestone.so 2>/dev/null | grep -q " T getauxval"; then
+            echo "error: static getauxval linked (bad link)" >&2
+            exit 1
+          fi
+          cp manifest.json dist/Gravestone/manifest.json
+          cp config.json dist/Gravestone/config/config.json
+          cp .release_build/libgravestone.so dist/Gravestone/libgravestone.so
+          python3 - "$VER" <<'PY'
+          import json, zipfile, os, sys, hashlib
+          ver = sys.argv[1]
+          folder = 'Gravestone'
+          out = f'dist/Gravestone-{ver}-arm64-v8a.levipack'
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+              z.writestr(folder + '/', '')
+              z.writestr(folder + '/config/', '')
+              for rel in ['config/config.json', 'manifest.json', 'libgravestone.so']:
+                  z.write(os.path.join('dist', folder, rel), folder + '/' + rel)
+          print('levipack', out, os.path.getsize(out))
+          with open(out, 'rb') as f:
+              print('pack_sha256', hashlib.sha256(f.read()).hexdigest())
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levipack
+          path: dist/*.levipack
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.levipack
+          generate_release_notes: true
