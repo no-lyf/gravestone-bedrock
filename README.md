@@ -1,63 +1,45 @@
-# Gravestone (Bedrock 1.26.70)
+# Gravestone
 
-Native LeviLauncher port of Max Henkel's **Gravestone** NeoForge mod
-(`gravestone-neoforge-1.0.42+26.4`) for Minecraft Bedrock **1.26.70**
-(arm64). Built on the same native-hooking approach as WayTooManyBlocks;
-all game addresses are verified 1.26.70 RVAs gated by GNU build-id
-`c49cfa3e...`. Other builds are refused.
+Native mod for **Minecraft Bedrock 1.26.70** (arm64, LeviLauncher/PreLoader).
+When you die, your items are kept safe in a gravestone at your death location
+instead of scattering on the ground.
 
-## Behaviour (matches the Java mod's default server config)
+## Features
 
-- On death (with `keepInventory` off) the player's main inventory, armor and
-  offhand are captured, the inventory is cleared instead of dropping items,
-  and a **gravestone block** is placed at the death location (searching
-  upward for a replaceable block; dirt is placed underneath when replaceable).
-- The player receives an **Obituary** item. Using it prints the death info
-  (name, date, location, stack count) in chat.
-- **Breaking** the gravestone returns the stored items: main inventory goes
-  back to the same slots, armor/offhand are equipped again (swapping out
-  whatever is worn, which is dropped), overflow drops at the player.
-- Right-clicking (empty hand) a grave prints `<name> died on <date>`.
-- Recipe: cobblestone column over dirt row (`C C / DDD`, as in the Java mod).
-- Block loot drops the gravestone item (Java drops it only with silk touch;
-  this port always drops it). Blast resistance is huge (explosion-proof,
-  like the Java block).
+- **Death grave** — on death (with `keepInventory` off), your main inventory,
+  armor and offhand are captured, nothing drops on the floor, and a
+  gravestone is placed at your death spot (dirt underneath). You receive an
+  **Obituary** item pointing at that grave.
+- **Claim your items**
+  - *Sneak + right-click* the grave: items return to your inventory
+    (stacking into matching stacks first, then empty slots; armor is
+    re-equipped, offhand restored).
+  - *Break* the grave: same return behavior.
+  - Standing right-click does nothing. Only the grave's owner can break it.
+- **Silk Touch** — mining the gravestone with Silk Touch also drops the
+  gravestone block itself on the ground.
+- **Persistence** — grave contents survive full game restarts and world
+  save & quit / re-entry (stored in app-internal storage).
+- **Crafting** — two cobblestone over three dirt (`C C / DDD` in the crafting
+  grid) crafts a gravestone.
+- Works with `/give`, `/fill` and `/setblock` (`minecraft:gravestone`) and
+  with the Obituary item (`minecraft:gravestone_obituary`).
 
-## Divergence from the Java mod (v1.1.0)
+## Install
 
-- **Shape**: the block uses a custom panel geometry converted 1:1 from the
-  Java model (dirt base + cobblestone panel). Bedrock material instances are
-  per-direction, so sides render cobblestone and top/bottom dirt; facing is
-  fixed (no rotation with placement direction) and collision is a single
-  panel-sized box. Item textures (gravestone + obituary) are the originals
-  from the jar.
-- **No ghost entity** (Java default `spawn_ghost=false`): Bedrock native
-  entity registration/AI is out of scope for this port. Also no
-  name/skull rendering over the grave and no `/restore` command text —
-  sneaking while using an Obituary restores that death's items directly
-  (and removes the grave + consumes the Obituary), which covers the
-  command's purpose.
-- Enabled Java options beyond defaults: **sneak-pickup** (sneak + interact
-  with a grave collects its items and removes the grave),
-  **only-owners-can-break**, **remove-obituary-on-break**, and
-  **strict placement** (falls back to replacing the death-position block
-  when no replaceable space is found upward).
-- Diagnostics: milestone log at `/sdcard/Download/gravestone_diag.txt`
-  (also logcat tag `Gravestone`).
-- **Persistence**: grave contents are kept in memory exactly (item copies,
-  including user data). Across game restarts they are restored from
-  `/sdcard/Download/gravestone_deaths.txt` in degraded form (item name,
-  count and aux only — enchantments/custom data are lost). Obituaries keep
-  working after restart because they store the death-record index in their
-  aux value.
+1. Import `Gravestone-1.0.0-arm64-v8a.levipack` in LeviLauncher
+   (Minecraft Bedrock 1.26.70, arm64).
+2. Launch the game and enter a world.
 
-## Build
+## Building
 
-Requires Android NDK r28c. `bash build_release.sh` produces
-`dist/Gravestone-1.0.0-arm64-v8a.levipack`.
+Builds run on GitHub Actions: pushing a `v*` tag (or manual dispatch)
+compiles with Android NDK r28c and publishes the `.levipack` on the GitHub
+release. The workflow file is in `.github/workflows/build.yml`.
 
-## Credits
+## Notes
 
-- Original mod: Max Henkel (de/maxhenkel.gravestone), "All rights reserved" —
-  assets and gameplay design from `gravestone-neoforge-1.0.42+26.4.jar`.
-- Bedrock port: native hooks against `libminecraftpe.so` 1.26.70.
+- The gravestone is intentionally **not** listed in the creative inventory —
+  craft it or use commands.
+- Grave contents persist across restarts in degraded form (item, count and
+  variant are kept; enchantments/custom names on stored items are not).
