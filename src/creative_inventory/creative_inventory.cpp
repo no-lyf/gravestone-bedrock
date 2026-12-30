@@ -112,8 +112,9 @@ constexpr std::array<std::uint8_t, 20> kBuildId12621{0xc6,0x0f,0xa3,0x29,0x08,0x
 constexpr std::array<std::uint8_t, 20> kCurrentBuildId{0xeb,0x29,0x1b,0x88,0x3d,0xfd,0xfa,0xff,0x70,0xc4,0x99,0x9c,0x2e,0xab,0xd6,0x18,0x85,0xae,0x3e,0x15};
 constexpr std::array<std::uint8_t, 20> kBuildId12666{0xe9,0x6d,0xdd,0x68,0x54,0x18,0x14,0x92,0x3c,0x35,0x46,0x0f,0x8b,0x99,0xf2,0x7a,0x66,0xc5,0x12,0x32};
 constexpr std::array<std::uint8_t, 20> kBuildId1270{0xc4,0x9c,0xfa,0x3e,0x05,0x86,0x91,0x04,0xc8,0x91,0x54,0x06,0xb8,0x86,0x59,0x45,0xb9,0xd9,0xc8,0xa7};
+constexpr std::array<std::uint8_t, 20> kBuildId1271{0xfe,0x42,0xaf,0x05,0x77,0x97,0x17,0x40,0xc9,0x2f,0xf1,0x8c,0xd3,0x29,0x78,0xef,0x42,0x87,0xd8,0x24};
 
-// 1.26.70: Item::getFullItemName returns std::string BY VALUE (sret in x8)
+// 1.26.70+: Item::getFullItemName returns std::string BY VALUE (sret in x8)
 // instead of const std::string& (x0). Wrap it behind the reference-returning
 // binding this module expects, using a thread-local buffer (callers consume
 // the returned reference immediately).
@@ -440,6 +441,23 @@ Status CreativeInventory::resolveExact126443() {
         "08 04 40 F9 ?? ?? ?? ?? 00 01 40 F9 C0 03 5F D6 E0 03 1F AA C0 03 5F D6 08 04 40 F9 ?? ?? ?? ?? 08 01 40 F9 ?? ?? ?? ?? 08 A5 40 F9 1F 01 00 F1",
         "FD 7B BE A9 F3 0B 00 F9 FD 03 00 91 00 C0 03 91 F3 03 08 AA ?? ?? ?? ?? E2 03 00 AA E3 03 01 AA E0 03 13 AA E1 03 02 AA E2 03 03 AA F3 0B 40 F9",
     };
+    // Bedrock 1.26.71.1 (build id fe42af05...). Generated from the 1.26.71
+    // binary at each function's exact entry (PC-relative words wildcarded);
+    // every signature was verified to match exactly once in that binary.
+    // Layouts and getFullItemName by-value return are unchanged from 1.26.70.
+    constexpr std::array<std::string_view, 11> signatures1271 = {
+        "FF 03 05 D1 FD 7B 0F A9 FC 67 10 A9 F8 5F 11 A9 F6 57 12 A9 F4 4F 13 A9 FD C3 03 91 55 D0 3B D5 B4 63 01 D1 F3 03 00 AA",
+        "FD 7B BE A9 F4 4F 01 A9 FD 03 00 91 F4 03 00 AA 00 04 40 F9 1F 7D 00 A9 ?? ?? ?? ?? F3 03 08 AA ?? ?? ?? ?? 60 06 00 F9 ?? ?? ?? ?? 88 02 40 F9 68 02 00 F9 ?? ?? ?? ?? F4 4F 41 A9 FD 7B C2 A8",
+        "09 28 40 F9 ?? ?? ?? ?? 20 01 67 9E 28 1C 40 92 00 58 20 0E 00 38 30 2E 0C 00 26 1E 9F 05 00 F1 ?? ?? ?? ?? 2A 05 00 51",
+        "FF 03 02 D1 FD 7B 02 A9 FC 6F 03 A9 FA 67 04 A9 F8 5F 05 A9 F6 57 06 A9 F4 4F 07 A9 FD 83 00 91 5A D0 3B D5 48 17 40 F9 A8 83 1F F8 08 1C 40 F9",
+        "FF 83 01 D1 FD 7B 02 A9 F8 5F 03 A9 F6 57 04 A9 F4 4F 05 A9 FD 83 00 91 57 D0 3B D5 F3 03 00 AA 6A 74 91 52 E8 16 40 F9",
+        "FD 7B BD A9 F5 0B 00 F9 F4 4F 02 A9 FD 03 00 91 ?? ?? ?? ?? F4 03 00 AA E0 03 01 AA F3 03 01 AA ?? ?? ?? ?? F5 03 00 AA",
+        "FF C3 01 D1 FD 7B 02 A9 F9 1B 00 F9 F8 5F 04 A9 F6 57 05 A9 F4 4F 06 A9 FD 83 00 91 56 D0 3B D5 F3 03 00 AA C8 16 40 F9 A8 83 1F F8 08 44 40 F9",
+        "FD 7B BE A9 F3 0B 00 F9 FD 03 00 91 F3 03 00 AA ?? ?? ?? ?? ?? ?? ?? ?? 08 E1 35 91 68 02 00 F9 F3 0B 40 F9 FD 7B C2 A8 C0 03 5F D6 FF 43 03 D1",
+        "FD 7B BD A9 F5 0B 00 F9 F4 4F 02 A9 FD 03 00 91 F3 03 00 AA 00 3C 40 F9 ?? ?? ?? ?? 08 01 39 91 7F 3E 00 F9 68 02 00 F9",
+        "08 04 40 F9 ?? ?? ?? ?? 00 01 40 F9 C0 03 5F D6 E0 03 1F AA C0 03 5F D6 08 04 40 F9 ?? ?? ?? ?? 08 01 40 F9 ?? ?? ?? ??",
+        "FD 7B BE A9 F3 0B 00 F9 FD 03 00 91 00 C0 03 91 F3 03 08 AA ?? ?? ?? ?? E2 03 00 AA E3 03 01 AA E0 03 13 AA E1 03 02 AA",
+    };
     constexpr std::array<std::string_view, 11> latestSignatures = {
         "FF 03 05 D1 FD 7B 0F A9 FC 67 10 A9 F8 5F 11 A9 F6 57 12 A9 F4 4F 13 A9 FD C3 03 91 55 D0 3B D5 B4 63 01 D1 F3 03 00 AA A8 16 40 F9 A8 83 1F F8 A0 83 1A F8 80 22 00 91 ?? ?? ?? ?? E8 23 00 91 E0 03 13 AA",
         "FD 7B BE A9 F4 4F 01 A9 FD 03 00 91 F4 03 00 AA 00 04 40 F9 1F 7D 00 A9 ?? ?? ?? ?? F3 03 08 AA ?? ?? ?? ?? 60 06 00 F9 ?? ?? ?? ?? 88 02 40 F9 68 02 00 F9 ?? ?? ?? ?? F4 4F 41 A9",
@@ -487,6 +505,7 @@ Status CreativeInventory::resolveExact126443() {
         }
         return bindVerified(b);
     };
+    if (module.buildId==kBuildId1271) return attempt(signatures1271, true);
     if (module.buildId==kBuildId1270) return attempt(signatures1270, true);
     if (module.buildId==kBuildId12666) return attempt(signatures12666);
     if (module.buildId==kBuildId12621) return attempt(latestSignatures);

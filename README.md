@@ -1,6 +1,6 @@
 # Gravestone
 
-Native mod for **Minecraft Bedrock 1.26.70** (arm64, LeviLauncher/PreLoader).
+Native mod for **Minecraft Bedrock 1.26.71** (arm64, LeviLauncher/PreLoader).
 When you die, your items are kept safe in a gravestone at your death location
 instead of scattering on the ground.
 
@@ -27,8 +27,8 @@ instead of scattering on the ground.
 
 ## Install
 
-1. Import `Gravestone-1.0.0-arm64-v8a.levipack` in LeviLauncher
-   (Minecraft Bedrock 1.26.70, arm64).
+1. Import `Gravestone-1.0.1-arm64-v8a.levipack` in LeviLauncher
+   (Minecraft Bedrock 1.26.71, arm64).
 2. Launch the game and enter a world.
 
 ## Building

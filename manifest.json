@@ -2,10 +2,10 @@
   "type": "preload-native",
   "name": "Gravestone",
   "author": "no_lyf",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "libgravestone.so",
   "minecraft_versions": [
-    "1.26.70.*",
+    "1.26.71.*",
     "1.26.*"
   ],
   "overwrite_files": [],

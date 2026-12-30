@@ -154,10 +154,10 @@ static int find_base(struct dl_phdr_info* i,size_t,void*){
     return 0;
 }
 static uint8_t gBuildId[20]={0}; static bool gBuildIdOk=false;
-static constexpr uint8_t kBuildId70[20]={
-    0xc4,0x9c,0xfa,0x3e,0x05,0x86,0x91,0x04,0xc8,0x91,
-    0x54,0x06,0xb8,0x86,0x59,0x45,0xb9,0xd9,0xc8,0xa7}; 
-static bool gIs70=false;
+static constexpr uint8_t kBuildId71[20]={
+    0xfe,0x42,0xaf,0x05,0x77,0x97,0x17,0x40,0xc9,0x2f,
+    0xf1,0x8c,0xd3,0x29,0x78,0xef,0x42,0x87,0xd8,0x24};
+static bool gIs71=false;
 static int find_build_id(struct dl_phdr_info* i,size_t,void*){
     const char* n=i->dlpi_name?i->dlpi_name:"";
     if(!strstr(n,"libminecraftpe.so")) return 0;
@@ -241,54 +241,54 @@ static uintptr_t pServerPlayerDie=0,pGetDimension=0,pGetBlockSource=0,pGetArmor=
 
 static void* gServerPlayerVptr=nullptr;
 
-static constexpr uintptr_t kEmptyItemRva   = 0x142f41a8ULL; 
-static constexpr uintptr_t kItemInstVtable = 0x13e74bf0ULL;
-static constexpr uintptr_t kShapedRecipeVtable    = 0x13e5c5b8ULL;
-static constexpr uintptr_t kShapedRecipeVtableLo  = 0x13e5c000ULL;
-static constexpr uintptr_t kShapedRecipeVtableHi  = 0x13e5d000ULL;
-static constexpr uintptr_t kDataRelRoLo = 0x138714c0ULL;
-static constexpr uintptr_t kDataRelRoHi = 0x140f8540ULL;
+static constexpr uintptr_t kEmptyItemRva   = 0x1431b398ULL;
+static constexpr uintptr_t kItemInstVtable = 0x13e9bd78ULL;
+static constexpr uintptr_t kShapedRecipeVtable    = 0x13e83740ULL;
+static constexpr uintptr_t kShapedRecipeVtableLo  = 0x13e83000ULL;
+static constexpr uintptr_t kShapedRecipeVtableHi  = 0x13e84000ULL;
+static constexpr uintptr_t kDataRelRoLo = 0x13897780ULL;
+static constexpr uintptr_t kDataRelRoHi = 0x14135b60ULL;
 
 static void resolveRvas(){
     auto R=[&](uintptr_t rva)->uintptr_t{ return rva? gBase+rva : 0; };
-    pRegisterItemWrapper = R(0x0fcc9328);
-    pItemInstCtor        = R(0x0ffe2640);
-    pItemStackCopyCtor   = R(0x0ffe483c);
-    pStringInit          = R(0x07ba4b88);
-    pTagCopy             = R(0x13627174);
-    pNetIdNext           = R(0x0fd3d504);
-    pAddRecipe           = R(0x0fd72ac8);
-    pAddShapedWrapper    = R(0x0fd70524);
-    pJsonParseCStr       = R(0x07aadcc4);
-    pJsonParseStr        = R(0x07aad944);
-    pAssetOpen           = R(0x13848e20);
-    pAssetRead           = R(0x13848e40);
-    pAssetLen            = R(0x13848e30);
-    pAssetLen64          = R(0x1384abf0);
-    pAssetSeek64         = R(0x1384ac20);
-    pAssetClose          = R(0x1384ac10);
-    pAssetOpenFd64       = R(0x1384ac00);
-    pSetCreativeCategory = R(0x0ffcaed4);
-    pItemCtor            = R(0x0ffc7dc0);
-    pServerPlayerDie     = R(0x0ecdb500);
-    pGetDimension        = R(0x0f55f42c);
-    pGetBlockSource      = R(0x0f55faa8);
-    pGetArmor            = R(0x0f5780e4);
-    pGMdestroyBlock      = R(0x0f99ce80);
-    pGMuseItem           = R(0x0f99f958);
-    pGMuseItemOn         = R(0x0f99eac8);
-    pDropEquipSrcFn      = R(0x0fc11254);
-    pEquipDropper        = R(0x0f2b58a0);
-    pSlot165Loop         = R(0x0fadbf74);
-    pSpawnDropHelper     = R(0x0f580b74);
-    pI18nGet             = R(0x0c3aebd0);
-    pI18nGetParams       = R(0x0c3af648);
-    pBlockLegacyDesc     = R(0x10291838);   
-    pDropEquipNoArgFn    = R(0x0ece28e8);   
-    pDropAllInvFn        = R(0x0fadc0fc);   
-    pPlayerDropFn        = R(0x0fc10da4);   
-    pActorGetFlag        = R(0x0f568d88);   
-    if(gBase) gServerPlayerVptr=(void*)(gBase+0x13d93820ULL); 
+    pRegisterItemWrapper = R(0x0fcef5d0);
+    pItemInstCtor        = R(0x100088e8);
+    pItemStackCopyCtor   = R(0x1000aae4);
+    pStringInit          = R(0x07bca248);
+    pTagCopy             = R(0x1364d494);
+    pNetIdNext           = R(0x0fd637ac);
+    pAddRecipe           = R(0x0fd98d70);
+    pAddShapedWrapper    = R(0x0fd967cc);
+    pJsonParseCStr       = R(0x07ab3824);
+    pJsonParseStr        = R(0x07ab34a4);
+    pAssetOpen           = R(0x1386f070);
+    pAssetRead           = R(0x1386f090);
+    pAssetLen            = R(0x1386f080);
+    pAssetLen64          = R(0x13870e40);
+    pAssetSeek64         = R(0x13870e70);
+    pAssetClose          = R(0x13870e60);
+    pAssetOpenFd64       = R(0x13870e50);
+    pSetCreativeCategory = R(0x0fff117c);
+    pItemCtor            = R(0x0ffee068);
+    pServerPlayerDie     = R(0x0ed01730);
+    pGetDimension        = R(0x0f585680);
+    pGetBlockSource      = R(0x0f585cfc);
+    pGetArmor            = R(0x0f59e338);
+    pGMdestroyBlock      = R(0x0f9c30d4);
+    pGMuseItem           = R(0x0f9c5bac);
+    pGMuseItemOn         = R(0x0f9c4d1c);
+    pDropEquipSrcFn      = R(0x0fc374fc);
+    pEquipDropper        = R(0x0f2dbad0);
+    pSlot165Loop         = R(0x0fb021c8);
+    pSpawnDropHelper     = R(0x0f5a6dc8);
+    pI18nGet             = R(0x0c3d4690);
+    pI18nGetParams       = R(0x0c3d5108);
+    pBlockLegacyDesc     = R(0x102b7b1c);
+    pDropEquipNoArgFn    = R(0x0ed08b18);
+    pDropAllInvFn        = R(0x0fb02350);
+    pPlayerDropFn        = R(0x0fc3704c);
+    pActorGetFlag        = R(0x0f58efdc);
+    if(gBase) gServerPlayerVptr=(void*)(gBase+0x13dba9a8ULL);
 }
 
 static void localHashedCtor70(void* out,const std::string& s){
@@ -1634,7 +1634,7 @@ static void serverPlayerDieDetour(void* player,void* source){
         gServerPlayerVptr=*(void**)player;
         ;
     }
-    if(tInDie || !player || !gIs70){ if(gOrigServerDie) gOrigServerDie(player,source); return; }
+    if(tInDie || !player || !gIs71){ if(gOrigServerDie) gOrigServerDie(player,source); return; }
     tInDie=true;
     DeathRecord* rec=nullptr;
     bool placed=false; BlockPosI gravePos{0,0,0}; BlockPosI deathPos{0,0,0};
@@ -2098,13 +2098,13 @@ public:
         dl_iterate_phdr(find_base,nullptr);
         dl_iterate_phdr(find_build_id,nullptr);
         collectReadableMem();
-        gIs70 = gBuildIdOk && std::memcmp(gBuildId,kBuildId70,20)==0;
+        gIs71 = gBuildIdOk && std::memcmp(gBuildId,kBuildId71,20)==0;
         ;
         char b[160];
         int n=snprintf(b,sizeof(b),"build-id=");
         for(int i=0;i<20 && n<150;i++) n+=snprintf(b+n,sizeof(b)-n,"%02x",gBuildIdOk?gBuildId[i]:0);
         ;
-        if(!gIs70){
+        if(!gIs71){
             ;
             return true;
         }
@@ -2113,7 +2113,7 @@ public:
         return true;
     }
     bool enable(pl::mod::ModContext&){
-        if(!gIs70) return true;
+        if(!gIs71) return true;
         if(mWorker.joinable()) return true;
         mStop.store(false);
         mWorker=std::thread([this]{ deferredEnable(); });
@@ -2157,10 +2157,10 @@ private:
                     
                     dl_iterate_phdr(find_base,nullptr);
                     dl_iterate_phdr(find_build_id,nullptr);
-                    gIs70 = gBuildIdOk && std::memcmp(gBuildId,kBuildId70,20)==0;
-                    if(gIs70) resolveRvas();
+                    gIs71 = gBuildIdOk && std::memcmp(gBuildId,kBuildId71,20)==0;
+                    if(gIs71) resolveRvas();
                     ;
-                    if(!gIs70) return;
+                    if(!gIs71) return;
                 }
                 installHooks();
                 return;
@@ -2176,7 +2176,7 @@ private:
     void* gParseStrHook=nullptr;
     bool mEarlyDone=false;
     void installEarlyHooks(){
-        if(mEarlyDone || !gIs70 || !gBase) return;
+        if(mEarlyDone || !gIs71 || !gBase) return;
         mEarlyDone=true;
         shadowhook_init(SHADOWHOOK_MODE_SHARED,false);
         if(!gParseCStrHook) gParseCStrHook=bcHook((void*)pJsonParseCStr,(void*)&parseCStrDetour,(void**)&gOrigParseCStr);
